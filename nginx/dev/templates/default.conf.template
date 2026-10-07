@@ -1,0 +1,15 @@
+server {
+    listen 8080;
+    server_name _;
+
+    include /etc/nginx/gate/captcha_locations.conf;
+
+    location = /healthz {
+        return 200 "ok\n";
+    }
+
+    location /admin/ {
+        include /etc/nginx/gate/gate.conf;
+        root /usr/share/nginx/html;
+    }
+}

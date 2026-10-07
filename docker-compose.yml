@@ -1,0 +1,56 @@
+x-php: &php
+  build:
+    context: .
+    dockerfile: docker/php.Dockerfile
+  user: "${DOCKER_UID}:${DOCKER_GID}"
+
+services:
+  php-fpm:
+    <<: *php
+    build:
+      context: .
+      dockerfile: docker/php.Dockerfile
+      target: runtime
+    environment:
+      GATE_PROVIDER: static
+      STATIC_ANSWER: let-me-in
+      GATE_SECRET: dev-only-secret
+      GATE_TTL: "3600"
+    volumes:
+      - ./src:/var/www/src:ro
+      - ./public:/var/www/public:ro
+      - ./vendor:/var/www/vendor:ro
+
+  nginx:
+    image: nginxinc/nginx-unprivileged:stable-alpine
+    depends_on:
+      - php-fpm
+    environment:
+      GATE_SECRET: dev-only-secret
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx/dev/templates:/etc/nginx/templates:ro
+      - ./nginx/gate.conf:/etc/nginx/gate/gate.conf:ro
+      - ./nginx/captcha_locations.conf:/etc/nginx/gate/captcha_locations.conf:ro
+      - ./tests/fixtures/admin:/usr/share/nginx/html/admin:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  php:
+    <<: *php
+    build:
+      context: .
+      dockerfile: docker/php.Dockerfile
+      target: dev
+    working_dir: /app
+    volumes:
+      - .:/app
+      - composer-cache:/tmp/composer
+    profiles: ["tools"]
+
+volumes:
+  composer-cache:
