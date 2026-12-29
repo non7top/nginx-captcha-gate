@@ -1,15 +1,47 @@
+upstream apache2 {
+    server 127.0.0.1:8082;
+}
+
+# stands in for Apache
+server {
+    listen 127.0.0.1:8082;
+    location / {
+        return 200 "backend $request_uri\n";
+    }
+}
+
 server {
     listen 8080;
     server_name _;
 
-    include /etc/nginx/gate/captcha_locations.conf;
+    include /etc/nginx/captcha-gate/captcha_locations.conf;
 
     location = /healthz {
         return 200 "ok\n";
     }
 
     location /admin/ {
-        include /etc/nginx/gate/gate.conf;
+        include /etc/nginx/captcha-gate/gate.conf;
         root /usr/share/nginx/html;
+    }
+}
+
+# an ISPConfig-like site
+server {
+    listen 8080;
+    listen 8443 ssl;
+    server_name bitrix.test;
+    ssl_certificate /etc/nginx/certs/cert.pem;
+    ssl_certificate_key /etc/nginx/certs/key.pem;
+
+    include /etc/nginx/captcha-gate/bitrix_admin.conf;
+    include /etc/nginx/captcha-gate/bitrix_1c_exchange.conf;
+
+    location ~* \.(css|js|png)$ {
+        proxy_pass http://apache2;
+    }
+
+    location / {
+        proxy_pass http://apache2;
     }
 }

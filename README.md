@@ -8,12 +8,25 @@ Gate nginx locations (admin panels etc.) behind a captcha. Stock nginx plus PHP-
 
 ## Install
 
-1. Put `nginx/gate_secret.conf.example` (as a real file, mode 0640) in `http {}` and set the same value as `GATE_SECRET` for PHP.
-2. In the server block: `include .../captcha_locations.conf;` (adjust `fastcgi_pass` and the `SCRIPT_FILENAME` path to `public/index.php`).
-3. In each protected location: `include .../gate.conf;`.
-4. `composer install --no-dev`, and pass the env vars below to PHP-FPM (`clear_env = no`).
+1. Copy `src/` and `public/` to `/opt/ngx-captcha-gate/` and `nginx/*.conf` to `/etc/nginx/captcha-gate/`. No composer needed.
+2. Install `nginx/http.conf.example` as `/etc/nginx/conf.d/captcha-gate.conf` (mode 0640) with a real secret.
+3. Run a PHP 8.2+ FPM pool on `/run/php/captcha-gate.sock` with the env vars below, set via `env[...]`.
 
-Behind a CDN or proxy configure `real_ip` so `$remote_addr` is the client. Rate-limit `/captcha/` with `limit_req`.
+`gate.conf` uses `if`/`return`, which nested locations do not inherit: include it in every nested location too. A regex location at server level (such as `\.php$`) outranks a plain prefix location, so protect paths with `location ^~`.
+
+Behind a CDN or proxy configure `real_ip` so `$remote_addr` is the client.
+
+## Bitrix admin on ISPConfig
+
+Put this in the site's "nginx Directives":
+
+    include /etc/nginx/captcha-gate/bitrix_admin.conf;
+
+If the site syncs with 1C, also add:
+
+    include /etc/nginx/captcha-gate/bitrix_1c_exchange.conf;
+
+This gates `/bitrix/admin/` only. Logins through public pages (`?login=yes`, auth components) are not covered. Set `GATE_TTL` to a working day: an expired pass redirects admin AJAX requests too. The include also bypasses ISPConfig's suspended-site page for `/bitrix/admin/`, so remove it when suspending a site.
 
 ## Configuration (env)
 
@@ -30,7 +43,7 @@ Behind a CDN or proxy configure `real_ip` so `$remote_addr` is the client. Rate-
 
 ## Adding a provider
 
-Implement `Gate\Provider\CaptchaProvider` (`fromEnv`, `widgetHtml`, `verify`), make it autoloadable and set `GATE_PROVIDER` to its class name. For a built-in one, add it to `ProviderFactory::BUILTIN`.
+Implement `Gate\Provider\CaptchaProvider` (`fromEnv`, `widgetHtml`, `verify`), put it under `src/` and set `GATE_PROVIDER` to its class name. For a built-in one, add it to `ProviderFactory::BUILTIN`.
 
 ## Development
 

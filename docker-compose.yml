@@ -17,9 +17,8 @@ services:
       GATE_SECRET: dev-only-secret
       GATE_TTL: "3600"
     volumes:
-      - ./src:/var/www/src:ro
-      - ./public:/var/www/public:ro
-      - ./vendor:/var/www/vendor:ro
+      - ./src:/opt/ngx-captcha-gate/src:ro
+      - ./public:/opt/ngx-captcha-gate/public:ro
 
   nginx:
     image: nginxinc/nginx-unprivileged:stable-alpine
@@ -28,11 +27,11 @@ services:
     environment:
       GATE_SECRET: dev-only-secret
     ports:
-      - "8080:8080"
+      - "127.0.0.1:${GATE_DEV_PORT:-8080}:8080"
     volumes:
       - ./nginx/dev/templates:/etc/nginx/templates:ro
-      - ./nginx/gate.conf:/etc/nginx/gate/gate.conf:ro
-      - ./nginx/captcha_locations.conf:/etc/nginx/gate/captcha_locations.conf:ro
+      - ./nginx:/etc/nginx/captcha-gate:ro
+      - ./nginx/dev/certs:/etc/nginx/certs:ro
       - ./tests/fixtures/admin:/usr/share/nginx/html/admin:ro
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
