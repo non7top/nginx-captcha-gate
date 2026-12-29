@@ -1,5 +1,5 @@
 {
-    "name": "non7top/ngx-captcha-gate",
+    "name": "non7top/nginx-captcha-gate",
     "description": "nginx captcha gate with pluggable captcha providers",
     "type": "project",
     "license": "Apache-2.0",

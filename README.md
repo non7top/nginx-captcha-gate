@@ -1,4 +1,4 @@
-# ngx-captcha-gate
+# nginx-captcha-gate
 
 Gate nginx locations (admin panels etc.) behind a captcha. Stock nginx plus PHP-FPM, no Lua.
 
@@ -8,7 +8,7 @@ Gate nginx locations (admin panels etc.) behind a captcha. Stock nginx plus PHP-
 
 ## Install
 
-1. Copy `src/` and `public/` to `/opt/ngx-captcha-gate/` and `nginx/*.conf` to `/etc/nginx/captcha-gate/`. No composer needed.
+1. Copy `src/` and `public/` to `/opt/nginx-captcha-gate/` and `nginx/*.conf` to `/etc/nginx/captcha-gate/`. No composer needed.
 2. Install `nginx/http.conf.example` as `/etc/nginx/conf.d/captcha-gate.conf` (mode 0640) with a real secret.
 3. Run a PHP 8.2+ FPM pool on `/run/php/captcha-gate.sock` with the env vars below, set via `env[...]`.
 

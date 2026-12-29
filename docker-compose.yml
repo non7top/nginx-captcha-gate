@@ -17,8 +17,8 @@ services:
       GATE_SECRET: dev-only-secret
       GATE_TTL: "3600"
     volumes:
-      - ./src:/opt/ngx-captcha-gate/src:ro
-      - ./public:/opt/ngx-captcha-gate/public:ro
+      - ./src:/opt/nginx-captcha-gate/src:ro
+      - ./public:/opt/nginx-captcha-gate/public:ro
 
   nginx:
     image: nginxinc/nginx-unprivileged:stable-alpine
