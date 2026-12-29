@@ -23,7 +23,7 @@ final class AlwaysPass implements CaptchaProvider
         return '';
     }
 
-    public function verify(array $post, string $clientIp): bool
+    public function verify(array $post, string $clientIp, string $host): bool
     {
         return true;
     }

@@ -42,9 +42,11 @@ This gates `/bitrix/admin/` only. Logins through public pages (`?login=yes`, aut
 | `GATE_TTL` | pass lifetime in seconds, default 3600 |
 | `GATE_COOKIE_SECURE` | `1` to add `Secure` |
 | `YANDEX_SITEKEY`, `YANDEX_SERVER_KEY` | required for `yandex` |
-| `YANDEX_FAIL_OPEN` | `1` accepts users when Yandex answers non-200 (default `0`, fail closed) |
+| `YANDEX_FAIL_OPEN` | `1` accepts users when Yandex answers non-200 or with an empty `host` (default `0`, fail closed) |
 | `YANDEX_TOKEN_FIELD` | default `smart-token` |
 | `STATIC_ANSWER` | answer for the dev-only `static` provider |
+
+One Yandex captcha can serve all sites: enable "Disable domain check" on it. The gate rejects tokens solved on any host other than the one being visited.
 
 ## Adding a provider
 
