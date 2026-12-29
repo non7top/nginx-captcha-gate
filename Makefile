@@ -21,6 +21,7 @@ install:
 	$(PHP) composer install --no-interaction --prefer-dist
 
 certs:
+	mkdir -p nginx/dev/certs
 	$(PHP) sh -c 'openssl req -x509 -newkey rsa:2048 -nodes -days 7 -subj /CN=bitrix.test -keyout nginx/dev/certs/key.pem -out nginx/dev/certs/cert.pem 2>/dev/null && chmod 644 nginx/dev/certs/key.pem'
 
 lint:
