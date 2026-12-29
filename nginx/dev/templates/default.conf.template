@@ -34,7 +34,10 @@ server {
     ssl_certificate /etc/nginx/certs/cert.pem;
     ssl_certificate_key /etc/nginx/certs/key.pem;
 
-    include /etc/nginx/captcha-gate/bitrix_admin.conf;
+    include /etc/nginx/captcha-gate/captcha_locations.conf;
+    location ^~ /bitrix/admin/ {
+        include /etc/nginx/captcha-gate/protect.conf;
+    }
     include /etc/nginx/captcha-gate/bitrix_1c_exchange.conf;
 
     location ~* \.(css|js|png)$ {

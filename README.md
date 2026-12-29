@@ -20,13 +20,18 @@ Behind a CDN or proxy configure `real_ip` so `$remote_addr` is the client.
 
 Put this in the site's "nginx Directives":
 
-    include /etc/nginx/captcha-gate/bitrix_admin.conf;
+    include /etc/nginx/captcha-gate/captcha_locations.conf;
+    location ^~ /bitrix/admin/ {
+        include /etc/nginx/captcha-gate/protect.conf;
+    }
+
+Keep `^~`: without it, regex locations answer some URLs under the path without the gate.
 
 If the site syncs with 1C, also add:
 
     include /etc/nginx/captcha-gate/bitrix_1c_exchange.conf;
 
-This gates `/bitrix/admin/` only. Logins through public pages (`?login=yes`, auth components) are not covered. Set `GATE_TTL` to a working day: an expired pass redirects admin AJAX requests too. The include also bypasses ISPConfig's suspended-site page for `/bitrix/admin/`, so remove it when suspending a site.
+This gates `/bitrix/admin/` only. Logins through public pages (`?login=yes`, auth components) are not covered. Set `GATE_TTL` to a working day: an expired pass redirects admin AJAX requests too. The location also bypasses ISPConfig's suspended-site page for `/bitrix/admin/`, so remove the block when suspending a site.
 
 ## Configuration (env)
 
