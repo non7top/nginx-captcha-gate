@@ -51,7 +51,7 @@ final class BitrixAdminTest extends TestCase
         $res = $this->request(self::HTTPS . $path);
 
         $this->assertSame(302, $res['status']);
-        $this->assertStringContainsString('Location: /captcha/?r=', $res['headers']);
+        $this->assertStringContainsString('Location: /captcha/?p=&r=', $res['headers']);
     }
 
     public function testSolvedCaptchaReachesBackend(): void
@@ -64,6 +64,36 @@ final class BitrixAdminTest extends TestCase
 
         $this->assertSame(200, $res['status']);
         $this->assertSame("backend /bitrix/admin/\n", $res['body']);
+    }
+
+    /** @return string Cookie header of a pass solved for the given captcha choice */
+    private function solve(string $choice): string
+    {
+        $solved = $this->request(self::HTTPS . '/captcha/', post: "p=$choice&r=/&captcha_answer=let-me-in");
+        $this->assertSame(302, $solved['status']);
+        preg_match_all('/^Set-Cookie: (gate_\w+=[^;]+)/mi', $solved['headers'], $m);
+
+        return 'Cookie: ' . implode('; ', $m[1]) . "\r\n";
+    }
+
+    public function testPassOpensOnlyTheCaptchaItWasSolvedFor(): void
+    {
+        $default = $this->solve('');
+        $static = $this->solve('static');
+
+        $this->assertSame(200, $this->request(self::HTTPS . '/office/', $static)['status']);
+        $this->assertSame(302, $this->request(self::HTTPS . '/office/', $default)['status']);
+        $this->assertSame(302, $this->request(self::HTTPS . '/bitrix/admin/', $static)['status']);
+    }
+
+    public function testLocationPicksItsCaptcha(): void
+    {
+        $res = $this->request(self::HTTPS . '/office/?a=1');
+        $this->assertStringContainsString('Location: /captcha/?p=static&r=/office/?a=1', $res['headers']);
+
+        $page = $this->request(self::HTTPS . '/captcha/?p=turnstile&r=/');
+        $this->assertStringContainsString('class="cf-turnstile" data-sitekey="dev-sitekey"', $page['body']);
+        $this->assertStringContainsString('name="p" value="turnstile"', $page['body']);
     }
 
     public function testPlainHttpIsSentToHttps(): void

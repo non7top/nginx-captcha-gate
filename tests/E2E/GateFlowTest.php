@@ -91,7 +91,7 @@ final class GateFlowTest extends TestCase
         $res = $this->request('/admin/?tab=1');
 
         $this->assertSame(302, $res['status']);
-        $this->assertSame('/captcha/?r=/admin/?tab=1', $this->location($res['headers']));
+        $this->assertSame('/captcha/?p=&r=/admin/?tab=1', $this->location($res['headers']));
 
         $page = $this->request('/captcha/?r=/admin/?tab=1');
         $this->assertSame(200, $page['status']);

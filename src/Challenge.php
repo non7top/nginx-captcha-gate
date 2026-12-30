@@ -22,7 +22,22 @@ final class Challenge
         private readonly CaptchaProvider $provider,
         private readonly GateCookie $cookie,
         private readonly bool $secureCookie,
+        private readonly string $choice = '',
     ) {
+    }
+
+    /**
+     * @param array<string,mixed> $server
+     * @param array<string,mixed> $post
+     */
+    public static function choice(array $server, array $post): string
+    {
+        if (($server['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            return is_string($post['p'] ?? null) ? $post['p'] : '';
+        }
+
+        // only ahead of r=, which swallows the rest of the query
+        return preg_match('/^p=([a-z]*)&/', (string) ($server['QUERY_STRING'] ?? ''), $m) ? $m[1] : '';
     }
 
     /**
@@ -82,6 +97,7 @@ final class Challenge
             . '<title>Security check</title><style>' . self::CSS . '</style></head><body>'
             . '<main><h1>Security check</h1>' . $message
             . '<form method="post" action="/captcha/">'
+            . '<input type="hidden" name="p" value="' . $e($this->choice) . '">'
             . '<input type="hidden" name="r" value="' . $e($return) . '">'
             . $this->provider->widgetHtml()
             . '<button type="submit">Continue</button></form></main></body></html>';

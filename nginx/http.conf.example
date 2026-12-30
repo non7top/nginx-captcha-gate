@@ -4,6 +4,11 @@ map "" $gate_secret {
     default "change-me";
 }
 
+# default for locations that do not `set` one
+map "" $gate_captcha {
+    default "";
+}
+
 upstream captcha_gate_php {
     server unix:/run/php/captcha-gate.sock;
 }

@@ -19,10 +19,12 @@ spl_autoload_register(static function (string $class): void {
 $env = getenv();
 
 try {
+    $choice = Challenge::choice($_SERVER, $_POST);
     $challenge = new Challenge(
-        ProviderFactory::create($env, new StreamHttpClient()),
-        new GateCookie($env['GATE_SECRET'] ?? '', (int) ($env['GATE_TTL'] ?? 3600)),
+        ProviderFactory::create($env, new StreamHttpClient(), $choice),
+        new GateCookie($env['GATE_SECRET'] ?? '', (int) ($env['GATE_TTL'] ?? 3600), $choice),
         ($env['GATE_COOKIE_SECURE'] ?? '0') === '1',
+        $choice,
     );
 } catch (Throwable $e) {
     error_log('captcha gate misconfigured: ' . $e->getMessage());
