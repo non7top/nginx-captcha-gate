@@ -8,6 +8,7 @@ use Gate\Http\HttpClient;
 use Gate\Provider\CaptchaProvider;
 use Gate\Provider\ProviderFactory;
 use Gate\Provider\StaticAnswer;
+use Gate\Provider\Turnstile;
 use Gate\Provider\YandexSmartCaptcha;
 use PHPUnit\Framework\TestCase;
 
@@ -43,6 +44,16 @@ final class ProviderFactoryTest extends TestCase
             ['GATE_PROVIDER' => 'yandex', 'YANDEX_SITEKEY' => 'a', 'YANDEX_SERVER_KEY' => 'b'],
             $http,
         ));
+    }
+
+    public function testRequestChoiceOverridesDefaultButOnlyWithBuiltins(): void
+    {
+        $env = ['GATE_PROVIDER' => 'static', 'TURNSTILE_SITEKEY' => 'a', 'TURNSTILE_SECRET_KEY' => 'b'];
+
+        $this->assertInstanceOf(Turnstile::class, ProviderFactory::create($env, new FakeHttpClient(), 'turnstile'));
+
+        $this->expectException(\RuntimeException::class);
+        ProviderFactory::create($env, new FakeHttpClient(), AlwaysPass::class);
     }
 
     public function testCustomProviderByClassName(): void

@@ -4,7 +4,8 @@ Gate nginx locations (admin panels etc.) behind a captcha. Stock nginx plus PHP-
 
 - nginx checks a signed cookie with `ngx_http_secure_link_module` (needs `--with-http_secure_link_module`); no PHP on the hot path.
 - Unauthenticated requests are redirected to `/captcha/`, a PHP page that renders the provider's widget and verifies the answer.
-- On success PHP sets `gate_sig`/`gate_exp`: `base64url(md5("<exp><client ip> <secret>"))`, bound to `$remote_addr`.
+- On success PHP sets `gate_sig`/`gate_exp`: `base64url(md5("<exp><client ip> <secret><captcha choice>"))`, bound to `$remote_addr`.
+- Built in: Yandex SmartCaptcha, Cloudflare Turnstile, hCaptcha and reCAPTCHA v2.
 
 ## Install from the apt repository
 
@@ -54,20 +55,34 @@ If the site syncs with 1C, also add:
 
 This gates `/bitrix/admin/` only. Logins through public pages (`?login=yes`, auth components) are not covered. Set `GATE_TTL` to a working day: an expired pass redirects admin AJAX requests too. The location also bypasses ISPConfig's suspended-site page for `/bitrix/admin/`, so remove the block when suspending a site.
 
+## A different captcha per location
+
+`GATE_PROVIDER` is the default. A location picks another built-in one (`yandex`, `turnstile`, `hcaptcha`, `recaptcha`) before the include:
+
+    location ^~ /office/ {
+        set $gate_captcha turnstile;
+        include /etc/nginx/captcha-gate/protect.conf;
+    }
+
+Put that captcha's keys in the env too. A pass opens only locations with the same choice, so a visitor cannot solve one captcha to get past another. The browser holds one pass per host: moving between areas with different choices asks again. A `set` at server level changes the default of one site.
+
 ## Configuration (env)
 
 | Variable | Meaning |
 | --- | --- |
-| `GATE_PROVIDER` | `yandex`, `static`, or a class name implementing `Gate\Provider\CaptchaProvider` |
+| `GATE_PROVIDER` | `yandex`, `turnstile`, `hcaptcha`, `recaptcha`, `static`, or a class name implementing `Gate\Provider\CaptchaProvider` |
 | `GATE_SECRET` | shared with nginx |
 | `GATE_TTL` | pass lifetime in seconds, default 3600 |
 | `GATE_COOKIE_SECURE` | `1` to add `Secure` |
 | `YANDEX_SITEKEY`, `YANDEX_SERVER_KEY` | required for `yandex` |
 | `YANDEX_FAIL_OPEN` | `1` accepts users when Yandex answers non-200 or with an empty `host` (default `0`, fail closed) |
 | `YANDEX_TOKEN_FIELD` | default `smart-token` |
+| `TURNSTILE_SITEKEY`, `TURNSTILE_SECRET_KEY` | required for `turnstile` |
+| `HCAPTCHA_SITEKEY`, `HCAPTCHA_SECRET_KEY` | required for `hcaptcha` |
+| `RECAPTCHA_SITEKEY`, `RECAPTCHA_SECRET_KEY` | required for `recaptcha` (v2 checkbox keys) |
 | `STATIC_ANSWER` | answer for the dev-only `static` provider |
 
-One Yandex captcha can serve all sites: enable "Disable domain check" on it. The gate rejects tokens solved on any host other than the one being visited.
+One Yandex captcha can serve all sites: enable "Disable domain check" on it. The gate rejects tokens solved on any host other than the one being visited, for every provider; all fail closed. hCaptcha reports the host as `not-provided` under heavy load, and those answers are rejected.
 
 ## Adding a provider
 

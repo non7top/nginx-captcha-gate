@@ -6,15 +6,19 @@ namespace Gate;
 
 /**
  * Signed pass cookie checked by nginx secure_link with
- * secure_link_md5 "$secure_link_expires$remote_addr $gate_secret".
+ * secure_link_md5 "$secure_link_expires$remote_addr $gate_secret$gate_captcha".
  */
 final class GateCookie
 {
     public const SIG_COOKIE = 'gate_sig';
     public const EXP_COOKIE = 'gate_exp';
 
-    public function __construct(private readonly string $secret, private readonly int $ttl)
-    {
+    /** @param string $scope captcha chosen by the location; a pass opens only that choice */
+    public function __construct(
+        private readonly string $secret,
+        private readonly int $ttl,
+        private readonly string $scope = '',
+    ) {
         if ($secret === '') {
             throw new \InvalidArgumentException('gate secret must not be empty');
         }
@@ -22,7 +26,7 @@ final class GateCookie
 
     public function sign(int $expires, string $ip): string
     {
-        $digest = md5($expires . $ip . ' ' . $this->secret, true);
+        $digest = md5($expires . $ip . ' ' . $this->secret . $this->scope, true);
 
         return rtrim(strtr(base64_encode($digest), '+/', '-_'), '=');
     }

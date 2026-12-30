@@ -10,13 +10,22 @@ final class ProviderFactory
 {
     private const BUILTIN = [
         'yandex' => YandexSmartCaptcha::class,
+        'turnstile' => Turnstile::class,
+        'hcaptcha' => HCaptcha::class,
+        'recaptcha' => ReCaptcha::class,
         'static' => StaticAnswer::class,
     ];
 
-    /** @param array<string,string> $env */
-    public static function create(array $env, HttpClient $http): CaptchaProvider
+    /**
+     * @param array<string,string> $env
+     * @param string $choice from the request, so only built-in names are accepted
+     */
+    public static function create(array $env, HttpClient $http, string $choice = ''): CaptchaProvider
     {
-        $name = $env['GATE_PROVIDER'] ?? '';
+        if ($choice !== '' && !isset(self::BUILTIN[$choice])) {
+            throw new \RuntimeException("unknown captcha '$choice'");
+        }
+        $name = $choice !== '' ? $choice : ($env['GATE_PROVIDER'] ?? '');
         $class = self::BUILTIN[$name] ?? $name;
 
         if ($class === '' || !class_exists($class) || !is_subclass_of($class, CaptchaProvider::class)) {

@@ -14,6 +14,8 @@ services:
     environment:
       GATE_PROVIDER: static
       STATIC_ANSWER: let-me-in
+      TURNSTILE_SITEKEY: dev-sitekey
+      TURNSTILE_SECRET_KEY: dev-secret-key
       GATE_SECRET: dev-only-secret
       GATE_TTL: "3600"
     volumes:

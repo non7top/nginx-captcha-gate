@@ -43,6 +43,16 @@ final class GateCookieTest extends TestCase
         $this->assertFalse((new GateCookie('other', 60))->verify($pass['sig'], $pass['exp'], '203.0.113.7', 1000));
     }
 
+    public function testPassIsBoundToItsCaptchaChoice(): void
+    {
+        $pass = (new GateCookie('s3cret', 60, 'hcaptcha'))->issue('203.0.113.7', 1000);
+
+        foreach (['', 'turnstile'] as $other) {
+            $cookie = new GateCookie('s3cret', 60, $other);
+            $this->assertFalse($cookie->verify($pass['sig'], $pass['exp'], '203.0.113.7', 1000), $other);
+        }
+    }
+
     public function testEmptySecretIsRejected(): void
     {
         $this->expectException(\InvalidArgumentException::class);

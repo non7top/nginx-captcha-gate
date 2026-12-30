@@ -39,6 +39,10 @@ server {
         include /etc/nginx/captcha-gate/protect.conf;
     }
     include /etc/nginx/captcha-gate/bitrix_1c_exchange.conf;
+    location ^~ /office/ {
+        set $gate_captcha static;
+        include /etc/nginx/captcha-gate/protect.conf;
+    }
 
     location ~* \.(css|js|png)$ {
         proxy_pass http://apache2;
