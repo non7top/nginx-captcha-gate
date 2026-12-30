@@ -1,0 +1,12 @@
+Package: nginx-captcha-gate
+Version: @VERSION@
+Architecture: all
+Maintainer: Vladimir Berezhnoy <non7top@gmail.com>
+Depends: nginx | nginx-core | nginx-full | nginx-extras, php8.3-fpm | php8.4-fpm | php8.5-fpm | php8.6-fpm | php8.2-fpm, openssl, adduser
+Section: web
+Priority: optional
+Homepage: https://github.com/non7top/nginx-captcha-gate
+Description: captcha gate for nginx locations
+ Stock nginx checks a signed cookie; a small PHP-FPM page sets it after the
+ visitor solves a captcha. Nothing is gated until a server block includes the
+ snippets in /etc/nginx/captcha-gate.

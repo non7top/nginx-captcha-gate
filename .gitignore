@@ -1,4 +1,5 @@
 /vendor/
+/dist/
 /nginx/dev/certs/
 /composer.lock
 .phpunit.cache/

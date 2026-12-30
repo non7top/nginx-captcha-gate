@@ -1,0 +1,60 @@
+#!/bin/sh
+set -e
+
+[ "$1" = configure ] || exit 0
+
+pool=/usr/share/nginx-captcha-gate/fpm-pool.conf
+
+getent passwd captcha-gate >/dev/null ||
+    adduser --quiet --system --group --no-create-home --home /nonexistent captcha-gate
+
+chmod 0700 /etc/captcha-gate
+chmod 0600 /etc/captcha-gate/env.conf
+if [ ! -s /etc/captcha-gate/secret.map ]; then
+    key=$(openssl rand -hex 32)
+    (umask 077 && printf 'default "%s";\n' "$key" >/etc/captcha-gate/secret.map)
+fi
+# nginx and PHP read the same secret in their own syntax; the map is the source
+key=$(sed -n 's/^default "\(.*\)";$/\1/p' /etc/captcha-gate/secret.map)
+[ -n "$key" ] || { echo "no secret in /etc/captcha-gate/secret.map" >&2; exit 1; }
+(umask 077 && printf 'env[GATE_SECRET] = "%s"\n' "$key" >/etc/captcha-gate/secret.fpm)
+
+PHP_VERSION=
+if [ -r /etc/default/captcha-gate ]; then
+    . /etc/default/captcha-gate
+fi
+if [ -z "$PHP_VERSION" ]; then
+    for dir in /etc/php/*/fpm/pool.d; do
+        v=${dir#/etc/php/}
+        v=${v%/fpm/pool.d}
+        if [ -x "/usr/sbin/php-fpm$v" ] && dpkg --compare-versions "$v" ge 8.2 &&
+            { [ -z "$PHP_VERSION" ] || dpkg --compare-versions "$v" gt "$PHP_VERSION"; }; then
+            PHP_VERSION=$v
+        fi
+    done
+fi
+if [ ! -x "/usr/sbin/php-fpm$PHP_VERSION" ] || [ ! -d "/etc/php/$PHP_VERSION/fpm/pool.d" ]; then
+    echo "no PHP-FPM '$PHP_VERSION' for the captcha gate, see /etc/default/captcha-gate" >&2
+    exit 1
+fi
+
+# the old version has to release the socket before the new one binds it
+for old in /etc/php/*/fpm/pool.d/captcha-gate.conf; do
+    [ -e "$old" ] || [ -L "$old" ] || continue
+    v=${old#/etc/php/}
+    v=${v%/fpm/pool.d/captcha-gate.conf}
+    [ "$v" != "$PHP_VERSION" ] || continue
+    rm "$old"
+    invoke-rc.d "php$v-fpm" reload || echo "warning: reload php$v-fpm" >&2
+done
+
+ln -sfn "$pool" "/etc/php/$PHP_VERSION/fpm/pool.d/captcha-gate.conf"
+invoke-rc.d "php$PHP_VERSION-fpm" reload || invoke-rc.d "php$PHP_VERSION-fpm" restart ||
+    echo "warning: restart php$PHP_VERSION-fpm" >&2
+
+# nginx serves every site on the host: never reload a config that does not parse
+if nginx -t -q; then
+    invoke-rc.d nginx reload || echo "warning: reload nginx" >&2
+else
+    echo "warning: nginx -t fails, nginx was not reloaded" >&2
+fi
