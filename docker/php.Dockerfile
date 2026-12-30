@@ -1,4 +1,4 @@
-FROM php:8.3-fpm-alpine AS runtime
+FROM php:8.6-fpm-alpine AS runtime
 COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/zz-gate.conf
 
 FROM runtime AS dev
