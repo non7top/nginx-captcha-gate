@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+remove | purge)
+    # a pool left behind would include files that are gone and stop php-fpm from starting
+    for pool in /etc/php/*/fpm/pool.d/captcha-gate.conf; do
+        [ -L "$pool" ] || continue
+        v=${pool#/etc/php/}
+        v=${v%/fpm/pool.d/captcha-gate.conf}
+        rm "$pool"
+        invoke-rc.d "php$v-fpm" reload || echo "warning: reload php$v-fpm" >&2
+    done
+    ;;
+esac
+
+if [ "$1" = purge ]; then
+    rm -f /etc/captcha-gate/secret.map /etc/captcha-gate/secret.fpm
+    rmdir /etc/captcha-gate 2>/dev/null || true
+fi

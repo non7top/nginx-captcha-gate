@@ -3,7 +3,9 @@ export DOCKER_GID := $(shell id -g)
 
 PHP := docker compose run --rm php
 
-.PHONY: help build certs install lint test e2e up down
+VERSION ?= $(shell sed 's/.*": *"\(.*\)".*/\1/' .release-please-manifest.json)~git$(shell git rev-parse --short HEAD)
+
+.PHONY: help build certs install lint test e2e up down deb deb-test
 
 help:
 	@echo "build    build the php images"
@@ -13,6 +15,17 @@ help:
 	@echo "e2e      nginx + php-fpm end-to-end tests"
 	@echo "up       start the dev stack on http://localhost:8080"
 	@echo "down     stop the dev stack"
+	@echo "deb      build dist/*.deb"
+	@echo "deb-test install it with apt on 24.04 and 26.04 and drive the gate"
+
+deb:
+	rm -rf dist
+	docker compose run --rm deb packaging/build-deb.sh "$(VERSION)" dist
+
+deb-test: deb
+	DEB_TEST_IMAGE=ubuntu:24.04 docker compose run --rm deb-test
+	DEB_TEST_IMAGE=ubuntu:26.04 docker compose run --rm deb-test
+	docker compose down
 
 build:
 	docker compose build php php-fpm

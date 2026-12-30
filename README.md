@@ -6,9 +6,30 @@ Gate nginx locations (admin panels etc.) behind a captcha. Stock nginx plus PHP-
 - Unauthenticated requests are redirected to `/captcha/`, a PHP page that renders the provider's widget and verifies the answer.
 - On success PHP sets `gate_sig`/`gate_exp`: `base64url(md5("<exp><client ip> <secret>"))`, bound to `$remote_addr`.
 
-## Install
+## Install from the apt repository
 
-1. Copy `src/` and `public/` to `/opt/nginx-captcha-gate/` and `nginx/*.conf` to `/etc/nginx/captcha-gate/`. No composer needed.
+Ubuntu 24.04 or later, or any release with PHP-FPM 8.2+. Packages are signed keyless with sigstore and verified by [apt-cosign](https://github.com/non7top/apt-cosign), which has to be installed first.
+
+    echo 'deb [trusted=yes] sigstore+https://raw.githubusercontent.com/non7top/nginx-captcha-gate/refs/heads/apt-repo/ ./' | sudo tee /etc/apt/sources.list.d/nginx-captcha-gate.list
+    sudo tee /etc/apt/apt.conf.d/98nginx-captcha-gate-sigstore <<'EOF'
+    Acquire::sigstore::Sources::nginx-captcha-gate {
+        Match "https://raw.githubusercontent.com/non7top/nginx-captcha-gate/";
+        Enforce::Repo { Owner "non7top"; Name "nginx-captcha-gate"; Pipeline "release.yml"; };
+    };
+    EOF
+    sudo apt-get update
+    sudo apt-get install nginx-captcha-gate
+
+`apt-cosign` is what makes `trusted=yes` safe here: it refuses anything without a valid signature. A `.deb` from the releases page can be checked with `gh attestation verify <file> --repo non7top/nginx-captcha-gate` and installed with `sudo apt-get install ./<file>`.
+
+The package creates the `captcha-gate` user and the shared secret, adds the FPM pool to the newest PHP (pin one with `PHP_VERSION` in `/etc/default/captcha-gate`), and reloads PHP and nginx. Then:
+
+1. Put your provider keys in `/etc/captcha-gate/env.conf` and reload PHP-FPM. Without keys `/captcha/` answers 500 and gated URLs stay closed.
+2. Include the snippets in the sites to gate (below).
+
+## Install by hand
+
+1. Copy `src/` and `public/` to `/usr/share/nginx-captcha-gate/` and `nginx/*.conf` to `/etc/nginx/captcha-gate/`. No composer needed.
 2. Install `nginx/http.conf.example` as `/etc/nginx/conf.d/captcha-gate.conf` (mode 0640) with a real secret.
 3. Run a PHP 8.2+ FPM pool on `/run/php/captcha-gate.sock` with the env vars below, set via `env[...]`.
 
@@ -54,7 +75,7 @@ Implement `Gate\Provider\CaptchaProvider` (`fromEnv`, `widgetHtml`, `verify`), p
 
 ## Development
 
-Everything runs in containers: `make lint`, `make test`, `make e2e`, `make up` (dev stack on http://localhost:8080, answer `let-me-in`).
+Everything runs in containers: `make lint`, `make test`, `make e2e`, `make deb-test`, `make up` (dev stack on http://localhost:8080, answer `let-me-in`).
 
 ## License
 

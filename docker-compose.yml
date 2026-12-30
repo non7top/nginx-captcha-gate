@@ -17,8 +17,8 @@ services:
       GATE_SECRET: dev-only-secret
       GATE_TTL: "3600"
     volumes:
-      - ./src:/opt/nginx-captcha-gate/src:ro
-      - ./public:/opt/nginx-captcha-gate/public:ro
+      - ./src:/usr/share/nginx-captcha-gate/src:ro
+      - ./public:/usr/share/nginx-captcha-gate/public:ro
 
   nginx:
     image: nginxinc/nginx-unprivileged:stable-alpine
@@ -49,6 +49,30 @@ services:
     volumes:
       - .:/app
       - composer-cache:/tmp/composer
+    profiles: ["tools"]
+
+  deb:
+    image: ubuntu:24.04
+    user: "${DOCKER_UID}:${DOCKER_GID}"
+    working_dir: /app
+    volumes:
+      - .:/app
+    labels:
+      local.repo: non7top/nginx-captcha-gate
+      local.purpose: build the deb
+      local.lifecycle: disposable
+    profiles: ["tools"]
+
+  # root: it installs the package with apt
+  deb-test:
+    image: ${DEB_TEST_IMAGE:-ubuntu:24.04}
+    command: bash /app/packaging/test-deb.sh
+    volumes:
+      - .:/app:ro
+    labels:
+      local.repo: non7top/nginx-captcha-gate
+      local.purpose: install test of the deb
+      local.lifecycle: disposable
     profiles: ["tools"]
 
 volumes:
