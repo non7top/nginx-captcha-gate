@@ -8,6 +8,16 @@ use Gate\Provider\CaptchaProvider;
 
 final class Challenge
 {
+    private const CSS = ':root{color-scheme:light dark}*{box-sizing:border-box}'
+        . 'body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;'
+        . 'font:16px/1.5 system-ui,sans-serif;background:#f2f3f5;color:#1c1e21}'
+        . 'main{width:100%;max-width:400px;padding:24px;background:#fff;border-radius:12px;box-shadow:0 2px 16px #0002}'
+        . 'h1{margin:0 0 16px;font-size:20px;text-align:center}.error{color:#c62828;text-align:center}'
+        . '.smart-captcha{min-height:100px}input[type=text]{width:100%;padding:8px;font:inherit}'
+        . 'button{width:100%;margin-top:16px;padding:10px;font:inherit;border:0;border-radius:8px;'
+        . 'background:#2563eb;color:#fff;cursor:pointer}'
+        . '@media(prefers-color-scheme:dark){body{background:#16181c;color:#e6e8eb}main{background:#222529}}';
+
     public function __construct(
         private readonly CaptchaProvider $provider,
         private readonly GateCookie $cookie,
@@ -67,12 +77,14 @@ final class Challenge
         $e = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES);
         $message = $error === null ? '' : '<p class="error">' . $e($error) . '</p>';
 
-        $body = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Security check</title></head><body>'
-            . '<h1>Security check</h1>' . $message
+        $body = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+            . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            . '<title>Security check</title><style>' . self::CSS . '</style></head><body>'
+            . '<main><h1>Security check</h1>' . $message
             . '<form method="post" action="/captcha/">'
             . '<input type="hidden" name="r" value="' . $e($return) . '">'
             . $this->provider->widgetHtml()
-            . '<p><button type="submit">Continue</button></p></form></body></html>';
+            . '<button type="submit">Continue</button></form></main></body></html>';
 
         return [
             'status' => $status,
