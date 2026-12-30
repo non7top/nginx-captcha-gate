@@ -14,6 +14,9 @@ interface CaptchaProvider
     /** Markup placed inside the challenge form; may include a script tag. */
     public function widgetHtml(): string;
 
-    /** @param array<string,mixed> $post */
-    public function verify(array $post, string $clientIp): bool;
+    /**
+     * @param array<string,mixed> $post
+     * @param string $host Host header of the request that submitted the form
+     */
+    public function verify(array $post, string $clientIp, string $host): bool;
 }

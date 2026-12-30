@@ -13,10 +13,10 @@ final class StaticAnswerTest extends TestCase
     {
         $provider = new StaticAnswer('open');
 
-        $this->assertTrue($provider->verify(['captcha_answer' => 'open'], '1.1.1.1'));
-        $this->assertFalse($provider->verify(['captcha_answer' => 'closed'], '1.1.1.1'));
-        $this->assertFalse($provider->verify([], '1.1.1.1'));
-        $this->assertFalse($provider->verify(['captcha_answer' => ['open']], '1.1.1.1'));
+        $this->assertTrue($provider->verify(['captcha_answer' => 'open'], '1.1.1.1', 'example.com'));
+        $this->assertFalse($provider->verify(['captcha_answer' => 'closed'], '1.1.1.1', 'example.com'));
+        $this->assertFalse($provider->verify([], '1.1.1.1', 'example.com'));
+        $this->assertFalse($provider->verify(['captcha_answer' => ['open']], '1.1.1.1', 'example.com'));
     }
 
     public function testEmptyAnswerIsRejected(): void

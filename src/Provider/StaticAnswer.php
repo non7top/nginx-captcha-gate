@@ -26,7 +26,7 @@ final class StaticAnswer implements CaptchaProvider
         return '<label>Answer <input type="text" name="captcha_answer" autocomplete="off"></label>';
     }
 
-    public function verify(array $post, string $clientIp): bool
+    public function verify(array $post, string $clientIp, string $host): bool
     {
         $given = $post['captcha_answer'] ?? '';
 

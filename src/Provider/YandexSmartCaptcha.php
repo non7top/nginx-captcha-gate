@@ -45,7 +45,7 @@ final class YandexSmartCaptcha implements CaptchaProvider
             . htmlspecialchars($this->siteKey, ENT_QUOTES) . '"></div>';
     }
 
-    public function verify(array $post, string $clientIp): bool
+    public function verify(array $post, string $clientIp, string $host): bool
     {
         $token = $post[$this->tokenField] ?? '';
         if (!is_string($token) || $token === '') {
@@ -64,6 +64,21 @@ final class YandexSmartCaptcha implements CaptchaProvider
 
         $data = json_decode($response['body'], true);
 
-        return is_array($data) && ($data['status'] ?? null) === 'ok';
+        if (!is_array($data) || ($data['status'] ?? null) !== 'ok') {
+            return false;
+        }
+
+        $solvedOn = is_string($data['host'] ?? null) ? $data['host'] : '';
+        // Yandex answers ok with an empty host when it could not check, even to bots
+        if ($solvedOn === '') {
+            return $this->failOpen;
+        }
+
+        return self::hostname($solvedOn) === self::hostname($host);
+    }
+
+    private static function hostname(string $host): string
+    {
+        return strtolower((string) preg_replace('/:\d+$/', '', $host));
     }
 }

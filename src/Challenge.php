@@ -32,7 +32,7 @@ final class Challenge
 
         $return = ReturnPath::sanitize(is_string($post['r'] ?? null) ? $post['r'] : null);
 
-        if (!$this->provider->verify($post, $ip)) {
+        if (!$this->provider->verify($post, $ip, (string) ($server['HTTP_HOST'] ?? ''))) {
             return $this->page(403, $return, 'Verification failed, try again.');
         }
 

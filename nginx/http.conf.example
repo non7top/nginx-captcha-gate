@@ -1,0 +1,11 @@
+# Included at http level (/etc/nginx/conf.d/), mode 0640.
+# Must equal GATE_SECRET given to PHP. Generate with: openssl rand -hex 32
+map "" $gate_secret {
+    default "change-me";
+}
+
+upstream captcha_gate_php {
+    server unix:/run/php/captcha-gate.sock;
+}
+
+limit_req_zone $binary_remote_addr zone=captcha_gate:10m rate=1r/s;
