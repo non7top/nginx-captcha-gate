@@ -4,7 +4,7 @@ Gate nginx locations (admin panels etc.) behind a captcha. Stock nginx plus PHP-
 
 - nginx checks a signed cookie with `ngx_http_secure_link_module` (needs `--with-http_secure_link_module`); no PHP on the hot path.
 - Unauthenticated requests are redirected to `/captcha/`, a PHP page that renders the provider's widget and verifies the answer.
-- On success PHP sets `gate_sig`/`gate_exp`: `base64url(md5("<exp><client ip> <secret><captcha choice>"))`, bound to `$remote_addr`.
+- On success PHP sets `gate_sig`/`gate_exp`: `base64url(md5("<exp><client ip> <host> <captcha choice> <secret>"))`. A pass works only from that IP and on that host name (`example.com` and `www.example.com` count as two).
 - Built in: Yandex SmartCaptcha, Cloudflare Turnstile, hCaptcha and reCAPTCHA v2.
 
 ## Install from the apt repository

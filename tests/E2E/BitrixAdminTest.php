@@ -13,9 +13,9 @@ final class BitrixAdminTest extends TestCase
     private const HTTP = 'http://nginx:8080';
 
     /** @return array{status:int,headers:string,body:string} */
-    private function request(string $url, string $header = '', ?string $post = null): array
+    private function request(string $url, string $header = '', ?string $post = null, string $host = 'bitrix.test'): array
     {
-        $http = ['follow_location' => 0, 'ignore_errors' => true, 'header' => "Host: bitrix.test\r\n" . $header];
+        $http = ['follow_location' => 0, 'ignore_errors' => true, 'header' => "Host: $host\r\n" . $header];
         if ($post !== null) {
             $http['method'] = 'POST';
             $http['header'] .= "Content-Type: application/x-www-form-urlencoded\r\n";
@@ -84,6 +84,15 @@ final class BitrixAdminTest extends TestCase
         $this->assertSame(200, $this->request(self::HTTPS . '/office/', $static)['status']);
         $this->assertSame(302, $this->request(self::HTTPS . '/office/', $default)['status']);
         $this->assertSame(302, $this->request(self::HTTPS . '/bitrix/admin/', $static)['status']);
+    }
+
+    public function testPassOpensOnlyTheHostItWasSolvedOn(): void
+    {
+        $cookie = $this->solve('');
+        $url = self::HTTPS . '/bitrix/admin/';
+
+        $this->assertSame(200, $this->request($url, $cookie, host: 'BITRIX.test:8443')['status']);
+        $this->assertSame(302, $this->request($url, $cookie, host: 'alias.test')['status']);
     }
 
     public function testLocationPicksItsCaptcha(): void

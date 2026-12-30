@@ -13,7 +13,7 @@ final class ChallengeTest extends TestCase
 {
     private function challenge(bool $secure = false): Challenge
     {
-        return new Challenge(new StaticAnswer('open'), new GateCookie('s3cret', 3600), $secure);
+        return new Challenge(new StaticAnswer('open'), new GateCookie('s3cret', 3600, 'example.com'), $secure);
     }
 
     /** @param list<string> $headers */
@@ -72,7 +72,7 @@ final class ChallengeTest extends TestCase
         $this->assertNotNull($this->header($res['headers'], 'Set-Cookie: gate_exp=4600;'));
 
         preg_match('/gate_sig=([^;]+)/', $sigHeader, $m);
-        $this->assertTrue((new GateCookie('s3cret', 3600))->verify($m[1], 4600, '203.0.113.7', 1000));
+        $this->assertTrue((new GateCookie('s3cret', 3600, 'example.com'))->verify($m[1], 4600, '203.0.113.7', 1000));
     }
 
     public function testOffSiteReturnPathFallsBackToRoot(): void
