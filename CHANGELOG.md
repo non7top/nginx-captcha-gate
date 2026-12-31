@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0](https://github.com/non7top/nginx-captcha-gate/compare/v0.2.0...v0.3.0) (2026-12-31)
+
+
+### Features
+
+* add Turnstile, hCaptcha and reCAPTCHA, selectable per location ([1bc5438](https://github.com/non7top/nginx-captcha-gate/commit/1bc543837bf78f6d730e3700a94c38dcfa623f2a))
+* add Turnstile, hCaptcha and reCAPTCHA, selectable per location ([082d7e9](https://github.com/non7top/nginx-captcha-gate/commit/082d7e90ddf92e1ab03767b8a350bb0ce8cba40f))
+
+
+### Bug Fixes
+
+* bind the pass to the host it was solved on ([5279df6](https://github.com/non7top/nginx-captcha-gate/commit/5279df6a438f78d5d82c7b5917b5806c9cdb69fc))
+* bind the pass to the host it was solved on ([e69d141](https://github.com/non7top/nginx-captcha-gate/commit/e69d141f3eb9304fb6c84587f6b82ac26a673e0e))
+
 ## 0.2.0 (2026-12-30)
 
 
