@@ -138,10 +138,14 @@ final class GateFlowTest extends TestCase
     {
         $secret = 'dev-only-secret';
         $ip = gethostbyname(gethostname());
-        $exp = time() - 10;
-        $sig = rtrim(strtr(base64_encode(md5($exp . $ip . ' ' . $secret, true)), '+/', '-_'), '=');
+        // the unexpired one proves the recipe, so the 302 is about expiry
+        foreach ([60 => 200, -10 => 302] as $offset => $status) {
+            $exp = time() + $offset;
+            $sig = rtrim(strtr(base64_encode(md5("$exp$ip nginx  $secret", true)), '+/', '-_'), '=');
+            $res = $this->request('/admin/', ['gate_sig' => $sig, 'gate_exp' => (string) $exp]);
 
-        $this->assertSame(302, $this->request('/admin/', ['gate_sig' => $sig, 'gate_exp' => (string) $exp])['status']);
+            $this->assertSame($status, $res['status']);
+        }
     }
 
     public function testOffSiteReturnPathIsNotFollowed(): void
